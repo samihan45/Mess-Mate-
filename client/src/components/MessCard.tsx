@@ -47,12 +47,12 @@ export function MessCard({ mess }: { mess: Mess }) {
         <p className="min-w-0 flex-1">
           {mess.todayHighlights.length ? (
             <>
-              <span className="font-semibold">Today: </span>
+              <span className="font-semibold">{mess.menuPreviewIsDaily ? 'Today: ' : 'Menu: '}</span>
               {mess.todayHighlights.join(', ')}
               {mess.todayCount > mess.todayHighlights.length && <span className="text-muted"> and {mess.todayCount - mess.todayHighlights.length} more</span>}
             </>
           ) : (
-            <span className="text-muted">Today’s menu has not been posted yet.</span>
+            <span className="text-muted">Menu not added yet.</span>
           )}
         </p>
         {mess.isSample && <SampleBadge />}
