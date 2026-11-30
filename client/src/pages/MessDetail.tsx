@@ -179,10 +179,10 @@ export default function MessDetail() {
       </header>
 
       <section aria-labelledby="menu">
-        <h2 id="menu" className="text-2xl font-bold">Today’s menu</h2>
-        {menu.note && <p className="mt-1 text-sm text-muted">{menu.note}</p>}
+        <h2 id="menu" className="text-2xl font-bold">{menu.isDailyMenu ? "Today’s menu" : "Restaurant menu"}</h2>
+        {menu.note ? <p className="mt-1 text-sm text-muted">{menu.note}</p> : !menu.isDailyMenu && menu.items.length > 0 ? <p className="mt-1 text-sm text-muted">Regular menu from the restaurant’s active dishes. Today’s availability may vary.</p> : null}
         {grouped.length === 0 ? (
-          <p className="mt-3 rounded-2xl border border-dashed border-line p-5 text-sm text-muted">This mess has not posted today’s menu yet. Check back closer to lunch.</p>
+          <p className="mt-3 rounded-2xl border border-dashed border-line p-5 text-sm text-muted">This restaurant has not added any dishes to its menu yet.</p>
         ) : (
           <div className="mt-3 grid gap-x-8 md:grid-cols-2">
             {grouped.map(({ c, items }) => (
