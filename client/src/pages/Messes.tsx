@@ -81,6 +81,8 @@ export default function Messes() {
           </div>
         </fieldset>
 
+        {hasFilters && <button type="button" className="btn-quiet w-full" onClick={() => setParams({}, { replace: true })}>Clear all filters</button>}
+
         <label className="block">
           <span className="mb-2 block text-sm font-semibold">Sort by</span>
           <select className="field" value={get('sort') || 'distance'} onChange={(e) => set('sort', e.target.value)}>
