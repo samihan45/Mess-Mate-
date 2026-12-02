@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Search, Share2 } from 'lucide-react';
 import { Clock, Heart, MapPin, Phone, QrCode } from 'lucide-react';
 import { api, assetUrl, errorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -108,6 +109,8 @@ export default function MessDetail() {
   const { id = '' } = useParams();
   const { user } = useAuth();
   const qc = useQueryClient();
+  const [menuSearch, setMenuSearch] = useState('');
+  const [shareNotice, setShareNotice] = useState('');
 
   const q = useQuery({
     queryKey: ['mess', id],
@@ -129,7 +132,8 @@ export default function MessDetail() {
   const { mess, menu } = q.data!;
   const photo = assetUrl(mess.photoUrl);
   const dist = formatDistance(mess.distanceMeters);
-  const grouped = CATEGORY_ORDER.map((c) => ({ c, items: menu.items.filter((i) => i.category === c) })).filter((g) => g.items.length);
+  const matchingMenuItems = menu.items.filter((item) => item.name.toLowerCase().includes(menuSearch.trim().toLowerCase()));
+  const grouped = CATEGORY_ORDER.map((c) => ({ c, items: matchingMenuItems.filter((i) => i.category === c) })).filter((g) => g.items.length);
   const mine = reviews.data?.reviews.find((r) => r.userId === user?.id);
 
   return (
@@ -179,10 +183,11 @@ export default function MessDetail() {
       </header>
 
       <section aria-labelledby="menu">
-        <h2 id="menu" className="text-2xl font-bold">Today’s menu</h2>
-        {menu.note && <p className="mt-1 text-sm text-muted">{menu.note}</p>}
+        <h2 id="menu" className="text-2xl font-bold">{menu.isDailyMenu ? "Today’s menu" : "Restaurant menu"}</h2>
+        {menu.note ? <p className="mt-1 text-sm text-muted">{menu.note}</p> : !menu.isDailyMenu && menu.items.length > 0 ? <p className="mt-1 text-sm text-muted">Regular menu from the restaurant’s active dishes. Today’s availability may vary.</p> : null}
+        {menu.items.length > 0 && <label className="mt-3 flex max-w-md items-center gap-2"><Search className="h-4 w-4 text-muted" aria-hidden /><input className="field" value={menuSearch} onChange={(e) => setMenuSearch(e.target.value)} placeholder="Find a dish in this menu" aria-label="Search this restaurant menu" /></label>}
         {grouped.length === 0 ? (
-          <p className="mt-3 rounded-2xl border border-dashed border-line p-5 text-sm text-muted">This mess has not posted today’s menu yet. Check back closer to lunch.</p>
+          <p className="mt-3 rounded-2xl border border-dashed border-line p-5 text-sm text-muted">{menu.items.length === 0 ? 'This restaurant has not added any dishes to its menu yet.' : 'No dishes match your search.'}</p>
         ) : (
           <div className="mt-3 grid gap-x-8 md:grid-cols-2">
             {grouped.map(({ c, items }) => (

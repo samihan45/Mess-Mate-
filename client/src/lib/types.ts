@@ -53,6 +53,7 @@ export interface Mess {
   todayCount: number;
   todayHighlights: string[];
   todayNote: string | null;
+  menuPreviewIsDaily: boolean;
   isFavourite: boolean;
 }
 
@@ -72,6 +73,7 @@ export interface Dish {
 export interface DailyMenu {
   date: string;
   note: string | null;
+  isDailyMenu: boolean;
   items: Dish[];
 }
 
