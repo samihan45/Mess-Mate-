@@ -119,6 +119,8 @@ function DishesTab({ id, items }: { id: string; items: MenuItem[] }) {
   const patch = useMutation({ mutationFn: (v: { id: string; data: Partial<MenuItem> }) => api(`/owner/menu-items/${v.id}`, { method: 'PATCH', body: v.data }), onSuccess: refresh });
   const del = useMutation({ mutationFn: (itemId: string) => api(`/owner/menu-items/${itemId}`, { method: 'DELETE' }), onSuccess: refresh });
   const [upErr, setUpErr] = useState<string | null>(null);
+  const [dishSearch, setDishSearch] = useState('');
+  const visibleItems = items.filter((item) => item.name.toLowerCase().includes(dishSearch.trim().toLowerCase()));
 
   return (
     <div className="space-y-6">
@@ -140,9 +142,11 @@ function DishesTab({ id, items }: { id: string; items: MenuItem[] }) {
         {upErr && <div className="sm:col-span-4"><Notice tone="error">{upErr}</Notice></div>}
       </form>
 
+      {items.length > 0 && <Field label="Find a dish"><TextInput value={dishSearch} onChange={(e) => setDishSearch(e.target.value)} placeholder="Search your dish catalogue" /></Field>}
       {items.length === 0 && <p className="text-sm text-muted">No dishes yet. Add the sabji, dal and extras you serve regularly. You choose which ones are on today’s menu in the Today tab.</p>}
+      {items.length > 0 && visibleItems.length === 0 && <p className="text-sm text-muted" role="status">No dishes match “{dishSearch}”.</p>}
       <ul className="plate divide-y divide-dashed divide-line">
-        {items.map((i) => (
+        {visibleItems.map((i) => (
           <li key={i.id} className="flex flex-wrap items-center gap-3 p-3">
             {i.photoUrl ? <img src={assetUrl(i.photoUrl)!} alt="" className="h-10 w-10 rounded-lg object-cover" /> : <VegMark veg={i.isVeg} />}
             <span className="min-w-[8rem] flex-1 font-semibold">{i.name} <span className="text-xs font-normal text-muted">{CATEGORY_LABEL[i.category]}</span></span>
