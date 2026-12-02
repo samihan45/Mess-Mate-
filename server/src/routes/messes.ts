@@ -79,7 +79,7 @@ messRouter.get(
 messRouter.get(
   '/:id/menu',
   optionalAuth,
-  validate({ params: idParam, query: z.object({ date: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).optional() }) }),
+  validate({ params: idParam, query: z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }) }),
   asyncHandler(async (req, res) => {
     const mess = await loadVisibleMess(req.params.id!, req.user);
     const date = typeof req.query.date === 'string' ? dateFromString(req.query.date) : todayIST();
