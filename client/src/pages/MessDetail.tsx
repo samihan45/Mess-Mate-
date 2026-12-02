@@ -94,6 +94,7 @@ function ReviewForm({ messId }: { messId: string }) {
         <div>Value for money <div><Stars value={value} onChange={setValue} label="Value rating" /></div></div>
       </div>
       <textarea className="field min-h-[72px]" maxLength={600} placeholder="What should other students know? (optional)" value={comment} onChange={(e) => setComment(e.target.value)} />
+      <p className="text-right text-xs text-muted" aria-live="polite">{600 - comment.length} characters remaining</p>
       <div className="flex items-center gap-3">
         <button className="btn-primary" disabled={!ready || m.isPending}>Post review</button>
         {!ready && <span className="text-xs text-muted">Rate food, hygiene and value to post.</span>}
