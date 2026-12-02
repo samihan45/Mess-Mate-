@@ -39,7 +39,16 @@ messRouter.get(
 
 /** Visible to everyone when VERIFIED; otherwise only to the owner and admins. */
 async function loadVisibleMess(id: string, user?: AuthUser) {
-  const mess = await prisma.mess.findUnique({ where: { id }, include: todayMenuInclude(todayIST()) });
+  const mess = await prisma.mess.findUnique({
+    where: { id },
+    include: {
+      ...todayMenuInclude(todayIST()),
+      menuItems: {
+        where: { isActive: true },
+        select: { id: true, name: true, category: true, isVeg: true, price: true },
+      },
+    },
+  });
   if (!mess) throw new HttpError(404, 'Mess not found');
   const privileged = user && (user.role === 'ADMIN' || mess.ownerId === user.id);
   if (mess.status !== 'VERIFIED' && !privileged) throw new HttpError(404, 'Mess not found');
@@ -70,7 +79,7 @@ messRouter.get(
 messRouter.get(
   '/:id/menu',
   optionalAuth,
-  validate({ params: idParam, query: z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }) }),
+  validate({ params: idParam, query: z.object({ date: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).optional() }) }),
   asyncHandler(async (req, res) => {
     const mess = await loadVisibleMess(req.params.id!, req.user);
     const date = typeof req.query.date === 'string' ? dateFromString(req.query.date) : todayIST();
