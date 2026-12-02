@@ -188,6 +188,7 @@ export default function MessDetail() {
         <h2 id="menu" className="text-2xl font-bold">{menu.isDailyMenu ? "Today’s menu" : "Restaurant menu"}</h2>
         {menu.note ? <p className="mt-1 text-sm text-muted">{menu.note}</p> : !menu.isDailyMenu && menu.items.length > 0 ? <p className="mt-1 text-sm text-muted">Regular menu from the restaurant’s active dishes. Today’s availability may vary.</p> : null}
         {menu.items.length > 0 && <label className="mt-3 flex max-w-md items-center gap-2"><Search className="h-4 w-4 text-muted" aria-hidden /><input className="field" value={menuSearch} onChange={(e) => setMenuSearch(e.target.value)} placeholder="Find a dish in this menu" aria-label="Search this restaurant menu" /></label>}
+        {menuSearch.trim() && <div className="mt-2 flex items-center gap-3 text-xs text-muted"><span>{matchingMenuItems.length} of {menu.items.length} dishes</span><button type="button" className="font-semibold text-beet underline" onClick={() => setMenuSearch("")}>Clear search</button></div>}
         {grouped.length === 0 ? (
           <p className="mt-3 rounded-2xl border border-dashed border-line p-5 text-sm text-muted">{menu.items.length === 0 ? 'This restaurant has not added any dishes to its menu yet.' : 'No dishes match your search.'}</p>
         ) : (
