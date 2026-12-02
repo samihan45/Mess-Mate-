@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Search, Share2 } from 'lucide-react';
-import { Clock, Heart, MapPin, Phone, QrCode } from 'lucide-react';
+import { Clock, Heart, MapPin, Phone, QrCode, Search, Share2 } from 'lucide-react';
 import { api, assetUrl, errorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import type { CrowdEstimate, CrowdLevel, DailyMenu, Dish, Mess, Review } from '../lib/types';
