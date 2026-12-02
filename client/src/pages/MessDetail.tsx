@@ -154,6 +154,8 @@ export default function MessDetail() {
             {mess.phone && <div className="flex items-center gap-2"><Phone className="h-4 w-4 text-muted" aria-hidden /><dt className="sr-only">Phone</dt><dd><a href={`tel:${mess.phone}`} className="underline">{mess.phone}</a></dd></div>}
             <div><dt className="sr-only">Price</dt><dd><span className="font-semibold">{rupees(mess.avgMealPrice)} a meal</span>, {FOOD_TYPE_LABEL[mess.foodType].toLowerCase()}</dd></div>
           </dl>
+          <button type="button" className="btn-quiet mt-3 inline-flex items-center gap-2" onClick={async () => { try { await navigator.clipboard.writeText(window.location.href); setShareNotice("Restaurant link copied."); } catch { setShareNotice("Could not copy the link on this browser."); } }}><Share2 className="h-4 w-4" aria-hidden /> Share restaurant</button>
+          {shareNotice && <p role="status" className="mt-1 text-xs text-muted">{shareNotice}</p>}
           <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
             {mess.rating.count > 0 ? (
               <>
