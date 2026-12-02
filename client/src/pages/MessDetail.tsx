@@ -209,6 +209,7 @@ export default function MessDetail() {
         <h2 id="reviews" className="text-2xl font-bold">Reviews</h2>
         {user?.role === 'STUDENT' ? <ReviewForm key={mine?.id ?? 'new'} messId={mess.id} /> : !user && <p className="text-sm text-muted"><Link className="font-semibold text-beet underline" to={`/login?next=/messes/${mess.id}`}>Sign in</Link> as a student to review.</p>}
         {reviews.isLoading && <Skeleton className="h-20" />}
+        {reviews.isError && <p role="alert" className="text-sm text-crowd-high">Could not load reviews right now. Please try again later.</p>}
         {reviews.data?.reviews.length === 0 && <p className="text-sm text-muted">No reviews yet. Be the first to share how the food and hygiene are.</p>}
         <ul className="space-y-3">
           {reviews.data?.reviews.map((r) => (
