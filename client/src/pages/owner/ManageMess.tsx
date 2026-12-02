@@ -81,6 +81,7 @@ function TodayTab({ id, d, verified }: { id: string; d: Detail; verified: boolea
               );
             })}
             <Field label="Note for students (optional)"><TextInput maxLength={160} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Example: Thali ends at 3 pm" /></Field>
+            <p className="text-right text-xs text-muted" aria-live="polite">{160 - note.length} characters remaining</p>
             <button className="btn-primary" disabled={save.isPending} onClick={() => save.mutate()}>Publish today’s menu</button>
             {save.isSuccess && <Notice tone="success">Published. Students see it now.</Notice>}
             {save.isError && <Notice tone="error">{errorMessage(save.error)}</Notice>}
