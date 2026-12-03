@@ -10,6 +10,7 @@ export default function Favourites() {
   return (
     <div>
       <h1 className="text-3xl font-bold">Saved messes</h1>
+      {q.data && <div className="mt-2 flex items-center justify-between text-sm text-muted" aria-live="polite"><span>{q.data.messes.length} saved {q.data.messes.length === 1 ? "mess" : "messes"}</span><button type="button" className="font-semibold text-beet hover:underline" onClick={() => q.refetch()} disabled={q.isFetching}>Refresh</button></div>}
       <div className="mt-5">
         {q.isLoading && <div className="grid gap-4 sm:grid-cols-2">{[0, 1].map((i) => <CardSkeleton key={i} />)}</div>}
         {q.isError && <ErrorState message={errorMessage(q.error)} onRetry={() => q.refetch()} />}
