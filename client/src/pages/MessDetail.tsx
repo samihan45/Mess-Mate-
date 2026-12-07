@@ -206,7 +206,7 @@ export default function MessDetail() {
       </section>
 
       <section aria-labelledby="reviews" className="max-w-3xl space-y-4">
-        <h2 id="reviews" className="text-2xl font-bold">Reviews{reviews.data ? ` (${reviews.data.reviews.length})` : ""}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="reviews" className="text-2xl font-bold">Reviews{reviews.data ? ` (${reviews.data.reviews.length})` : ""}</h2><button type="button" className="text-sm font-semibold text-beet hover:underline" onClick={() => reviews.refetch()} disabled={reviews.isFetching}>{reviews.isFetching ? "Refreshing…" : "Refresh reviews"}</button></div>
         {user?.role === 'STUDENT' ? <ReviewForm key={mine?.id ?? 'new'} messId={mess.id} /> : !user && <p className="text-sm text-muted"><Link className="font-semibold text-beet underline" to={`/login?next=/messes/${mess.id}`}>Sign in</Link> as a student to review.</p>}
         {reviews.isLoading && <Skeleton className="h-20" />}
         {reviews.isError && <p role="alert" className="text-sm text-crowd-high">Could not load reviews right now. Please try again later.</p>}

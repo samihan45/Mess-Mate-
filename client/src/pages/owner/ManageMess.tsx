@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { QRCodeSVG } from 'qrcode.react';
-import { Printer, Trash2 } from 'lucide-react';
+import { Download, Printer, Trash2 } from 'lucide-react';
 import { api, assetUrl, errorMessage, uploadImage } from '../../lib/api';
 import type { CrowdEstimate, CrowdLevel, DailyMenu, DishCategory, MenuItem, OwnerMess } from '../../lib/types';
 import { CATEGORY_LABEL, CATEGORY_ORDER, CROWD_LABEL, rupees } from '../../lib/format';
@@ -114,7 +114,7 @@ function DishesTab({ id, items }: { id: string; items: MenuItem[] }) {
   const refresh = () => qc.invalidateQueries({ queryKey: ['owner', id] });
   const [f, setF] = useState({ name: '', category: 'SABJI' as DishCategory, price: '', isVeg: true, photoUrl: null as string | null });
   const add = useMutation({
-    mutationFn: () => api(`/owner/messes/${id}/menu-items`, { body: { ...f, price: Number(f.price) } }),
+    mutationFn: () => api(`/owner/messes/${id}/menu-items`, { body: { ...f, name: f.name.trim(), price: Number(f.price) } }),
     onSuccess: () => { setF({ ...f, name: '', price: '', photoUrl: null }); refresh(); },
   });
   const patch = useMutation({ mutationFn: (v: { id: string; data: Partial<MenuItem> }) => api(`/owner/menu-items/${v.id}`, { method: 'PATCH', body: v.data }), onSuccess: refresh });
@@ -122,6 +122,7 @@ function DishesTab({ id, items }: { id: string; items: MenuItem[] }) {
   const [upErr, setUpErr] = useState<string | null>(null);
   const [dishSearch, setDishSearch] = useState('');
   const visibleItems = items.filter((item) => item.name.toLowerCase().includes(dishSearch.trim().toLowerCase()));
+  const canAdd = f.name.trim().length >= 2 && f.price !== '' && Number.isFinite(Number(f.price)) && Number(f.price) >= 0 && Number(f.price) <= 5000;
 
   return (
     <div className="space-y-6">
@@ -133,7 +134,7 @@ function DishesTab({ id, items }: { id: string; items: MenuItem[] }) {
           </select>
         </Field>
         <Field label="Price (₹)"><TextInput required type="number" min={0} max={5000} value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} /></Field>
-        <button className="btn-primary" disabled={add.isPending}>Add dish</button>
+        <button className="btn-primary" disabled={add.isPending || !canAdd}>{add.isPending ? "Adding…" : "Add dish"}</button>
         <div className="flex flex-wrap items-center gap-4 sm:col-span-4">
           <Switch checked={f.isVeg} onChange={(v) => setF({ ...f, isVeg: v })} label="Vegetarian" />
           <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Dish photo" className="text-sm" onChange={async (e) => { setUpErr(null); const file = e.target.files?.[0]; if (file) try { setF({ ...f, photoUrl: await uploadImage(file) }); } catch (er) { setUpErr(errorMessage(er)); } }} />
@@ -144,6 +145,7 @@ function DishesTab({ id, items }: { id: string; items: MenuItem[] }) {
       </form>
 
       {items.length > 0 && <Field label="Find a dish"><TextInput value={dishSearch} onChange={(e) => setDishSearch(e.target.value)} placeholder="Search your dish catalogue" /></Field>}
+      {items.length > 0 && <p className="text-xs text-muted" aria-live="polite">Showing {visibleItems.length} of {items.length} dishes</p>}
       {items.length === 0 && <p className="text-sm text-muted">No dishes yet. Add the sabji, dal and extras you serve regularly. You choose which ones are on today’s menu in the Today tab.</p>}
       {items.length > 0 && visibleItems.length === 0 && <p className="text-sm text-muted" role="status">No dishes match “{dishSearch}”.</p>}
       <ul className="plate divide-y divide-dashed divide-line">
@@ -170,10 +172,11 @@ function QrTab({ id, url }: { id: string; url: string }) {
   return (
     <div className="plate mx-auto max-w-md space-y-4 p-6 text-center">
       <h2 className="text-xl font-bold">Counter QR code</h2>
-      <div className="mx-auto w-fit rounded-xl border border-line bg-white p-4"><QRCodeSVG value={url} size={220} level="M" /></div>
+      <div id="mess-counter-qr" className="mx-auto w-fit rounded-xl border border-line bg-white p-4"><QRCodeSVG value={url} size={220} level="M" /></div>
       <p className="text-sm text-muted">Print this and stick it at your counter. Students scan it to check in. A check-in only counts when their phone is also near your mess.</p>
       <p className="break-all text-xs text-muted">{url}</p>
       <div className="no-print flex justify-center gap-2">
+        <button className="btn-quiet" onClick={() => { const svg = document.querySelector("#mess-counter-qr svg"); if (!svg) return; const source = new XMLSerializer().serializeToString(svg); const blob = new Blob([source], { type: "image/svg+xml;charset=utf-8" }); const href = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = href; link.download = "messmate-counter-qr.svg"; link.click(); URL.revokeObjectURL(href); }}><Download className="h-4 w-4" aria-hidden /> Download SVG</button>
         <button className="btn-primary" onClick={() => window.print()}><Printer className="h-4 w-4" aria-hidden /> Print</button>
         <button className="btn-quiet" disabled={rotate.isPending} onClick={() => confirm('Old printed QR codes will stop working. Continue?') && rotate.mutate()}>Make a new code</button>
       </div>
