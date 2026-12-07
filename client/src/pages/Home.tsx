@@ -48,6 +48,12 @@ function RightNow() {
                   <span className="block text-sm text-muted">
                     {formatDistance(m.distanceMeters)} away{m.crowd?.lastUpdatedAt ? `, updated ${timeAgo(m.crowd.lastUpdatedAt, now)}` : ''}
                   </span>
+                  {m.todayHighlights.length > 0 && (
+                    <span className="mt-1 block truncate text-xs text-muted">
+                      <span className="font-semibold text-ink">{m.menuPreviewIsDaily ? 'Today: ' : 'Menu: '}</span>
+                      {m.todayHighlights.join(', ')}{m.todayCount > m.todayHighlights.length ? '…' : ''}
+                    </span>
+                  )}
                 </span>
                 <span className="flex shrink-0 flex-col items-end gap-1">
                   <CrowdBadge crowd={m.crowd} />

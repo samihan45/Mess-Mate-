@@ -39,7 +39,16 @@ messRouter.get(
 
 /** Visible to everyone when VERIFIED; otherwise only to the owner and admins. */
 async function loadVisibleMess(id: string, user?: AuthUser) {
-  const mess = await prisma.mess.findUnique({ where: { id }, include: todayMenuInclude(todayIST()) });
+  const mess = await prisma.mess.findUnique({
+    where: { id },
+    include: {
+      ...todayMenuInclude(todayIST()),
+      menuItems: {
+        where: { isActive: true },
+        select: { id: true, name: true, category: true, isVeg: true, price: true },
+      },
+    },
+  });
   if (!mess) throw new HttpError(404, 'Mess not found');
   const privileged = user && (user.role === 'ADMIN' || mess.ownerId === user.id);
   if (mess.status !== 'VERIFIED' && !privileged) throw new HttpError(404, 'Mess not found');

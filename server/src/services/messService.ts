@@ -32,6 +32,7 @@ interface MessRow {
   status: string;
   isSample: boolean;
   dailyMenus: { note: string | null; items: { priceOverride: number | null; menuItem: MenuItemLite }[] }[];
+  menuItems: MenuItemLite[];
 }
 
 export interface RatingSummary {
@@ -90,7 +91,9 @@ export function serializeMess(
   m: MessRow,
   ctx: { crowd?: CrowdEstimate; rating?: RatingSummary; favourite?: boolean; lat?: number; lng?: number },
 ) {
-  const items = m.dailyMenus[0]?.items ?? [];
+  const hasDailyMenu = m.dailyMenus.length > 0;
+  const dailyItems = m.dailyMenus[0]?.items ?? [];
+  const items = hasDailyMenu ? dailyItems.map((i) => ({ menuItem: i.menuItem })) : m.menuItems.map((menuItem) => ({ menuItem }));
   const sorted = [...items].sort(
     (a, b) => CATEGORY_ORDER.indexOf(a.menuItem.category) - CATEGORY_ORDER.indexOf(b.menuItem.category),
   );
@@ -119,6 +122,7 @@ export function serializeMess(
     todayCount: items.length,
     todayHighlights: sorted.slice(0, 4).map((i) => i.menuItem.name),
     todayNote: m.dailyMenus[0]?.note ?? null,
+    menuPreviewIsDaily: hasDailyMenu,
     isFavourite: ctx.favourite ?? false,
   };
 }
@@ -136,10 +140,18 @@ export async function listMesses(p: ListParams) {
       { name: contains },
       { address: contains },
       { dailyMenus: { some: { date: today, items: { some: { isAvailable: true, menuItem: { name: contains } } } } } },
+      { menuItems: { some: { isActive: true, name: contains } } },
     ];
   }
 
-  const rows = await prisma.mess.findMany({ where, include: todayMenuInclude(today), take: 200 });
+  const rows = await prisma.mess.findMany({
+    where,
+    include: {
+      ...todayMenuInclude(today),
+      menuItems: { where: { isActive: true }, select: { id: true, name: true, category: true, isVeg: true, price: true } },
+    },
+    take: 200,
+  });
   const ids = rows.map((r) => r.id);
   const [crowds, ratings, favs] = await Promise.all([
     getCrowdMap(rows),
@@ -188,7 +200,37 @@ export async function menuForDate(messId: string, date: Date, userId?: string) {
     where: { messId_date: { messId, date } },
     include: { items: { include: { menuItem: true }, orderBy: { menuItem: { name: 'asc' } } } },
   });
-  if (!dm) return { date, note: null, items: [] };
+  if (!dm) {
+    const catalogue = await prisma.menuItem.findMany({
+      where: { messId, isActive: true },
+      orderBy: [{ category: 'asc' }, { name: 'asc' }],
+    });
+    const ids = catalogue.map((item) => item.id);
+    const [ratings, mine] = await Promise.all([
+      dishRatingMap(ids),
+      userId
+        ? prisma.dishRating.findMany({ where: { userId, menuItemId: { in: ids } }, select: { menuItemId: true, rating: true } })
+        : Promise.resolve([]),
+    ]);
+    const mineMap = new Map(mine.map((item) => [item.menuItemId, item.rating]));
+    return {
+      date,
+      note: null,
+      isDailyMenu: false,
+      items: catalogue.map((item) => ({
+        id: item.id,
+        name: item.name,
+        description: item.description,
+        category: item.category,
+        isVeg: item.isVeg,
+        photoUrl: item.photoUrl,
+        price: item.price,
+        isAvailable: true,
+        rating: ratings.get(item.id) ?? { avg: null, count: 0 },
+        myRating: mineMap.get(item.id) ?? null,
+      })),
+    };
+  }
   const ids = dm.items.map((i) => i.menuItemId);
   const [ratings, mine] = await Promise.all([
     dishRatingMap(ids),
@@ -200,6 +242,7 @@ export async function menuForDate(messId: string, date: Date, userId?: string) {
   return {
     date,
     note: dm.note,
+    isDailyMenu: true,
     items: dm.items.map((i) => ({
       id: i.menuItem.id,
       name: i.menuItem.name,

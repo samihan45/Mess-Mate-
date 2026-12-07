@@ -81,6 +81,8 @@ export default function Messes() {
           </div>
         </fieldset>
 
+        {hasFilters && <button type="button" className="btn-quiet w-full" onClick={() => setParams({}, { replace: true })}>Clear all filters</button>}
+
         <label className="block">
           <span className="mb-2 block text-sm font-semibold">Sort by</span>
           <select className="field" value={get('sort') || 'distance'} onChange={(e) => set('sort', e.target.value)}>
@@ -103,7 +105,7 @@ export default function Messes() {
       <section aria-live="polite">
         <div className="mb-4 flex items-center justify-between gap-3">
           <h1 className="text-2xl font-bold">
-            {q.data ? `${q.data.messes.length} mess${q.data.messes.length === 1 ? '' : 'es'}` : 'Messes'}
+            {q.data ? `${q.data.messes.length} ${q.data.messes.length === 1 ? 'result' : 'results'}` : 'Messes'}
             {get('q') && <span className="font-medium text-muted"> for “{get('q')}”</span>}
           </h1>
           <div className="inline-flex rounded-xl border border-line bg-white p-1" role="group" aria-label="View">
