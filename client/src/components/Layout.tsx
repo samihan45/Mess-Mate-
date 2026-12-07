@@ -34,6 +34,7 @@ export default function Layout() {
           <nav className="order-3 flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto sm:flex-1" aria-label="Main">
             <NavLink to="/messes" className={link}>Find a mess</NavLink>
             {user?.role === 'STUDENT' && <NavLink to="/favourites" className={link}>Saved</NavLink>}
+            {user?.role === 'STUDENT' && <NavLink to="/budget" className={link}>Food budget</NavLink>}
             {user?.role === 'OWNER' && <NavLink to="/owner" className={link}>My mess</NavLink>}
             {user?.role === 'ADMIN' && <NavLink to="/admin" className={link}>Admin</NavLink>}
           </nav>
