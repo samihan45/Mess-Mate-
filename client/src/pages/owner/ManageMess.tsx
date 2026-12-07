@@ -144,6 +144,7 @@ function DishesTab({ id, items }: { id: string; items: MenuItem[] }) {
       </form>
 
       {items.length > 0 && <Field label="Find a dish"><TextInput value={dishSearch} onChange={(e) => setDishSearch(e.target.value)} placeholder="Search your dish catalogue" /></Field>}
+      {items.length > 0 && <p className="text-xs text-muted" aria-live="polite">Showing {visibleItems.length} of {items.length} dishes</p>}
       {items.length === 0 && <p className="text-sm text-muted">No dishes yet. Add the sabji, dal and extras you serve regularly. You choose which ones are on today’s menu in the Today tab.</p>}
       {items.length > 0 && visibleItems.length === 0 && <p className="text-sm text-muted" role="status">No dishes match “{dishSearch}”.</p>}
       <ul className="plate divide-y divide-dashed divide-line">
