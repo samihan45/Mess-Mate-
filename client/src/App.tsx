@@ -8,6 +8,7 @@ import Messes from './pages/Messes';
 import MessDetail from './pages/MessDetail';
 import { Login, Register } from './pages/Auth';
 import Favourites from './pages/Favourites';
+import Budget from './pages/Budget';
 import CheckIn from './pages/CheckIn';
 
 const OwnerDashboard = lazy(() => import('./pages/owner/OwnerDashboard'));
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="register" element={<Register />} />
           <Route path="checkin/:token" element={<RequireRole roles={['STUDENT']}><CheckIn /></RequireRole>} />
           <Route path="favourites" element={<RequireRole roles={['STUDENT']}><Favourites /></RequireRole>} />
+          <Route path="budget" element={<RequireRole roles={['STUDENT']}><Budget /></RequireRole>} />
           <Route path="owner" element={<RequireRole roles={['OWNER']}><OwnerDashboard /></RequireRole>} />
           <Route path="owner/:id" element={<RequireRole roles={['OWNER']}><ManageMess /></RequireRole>} />
           <Route path="admin" element={<RequireRole roles={['ADMIN']}><AdminPanel /></RequireRole>} />
