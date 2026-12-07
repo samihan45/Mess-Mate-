@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { QRCodeSVG } from 'qrcode.react';
-import { Printer, Trash2 } from 'lucide-react';
+import { Download, Printer, Trash2 } from 'lucide-react';
 import { api, assetUrl, errorMessage, uploadImage } from '../../lib/api';
 import type { CrowdEstimate, CrowdLevel, DailyMenu, DishCategory, MenuItem, OwnerMess } from '../../lib/types';
 import { CATEGORY_LABEL, CATEGORY_ORDER, CROWD_LABEL, rupees } from '../../lib/format';
@@ -172,10 +172,11 @@ function QrTab({ id, url }: { id: string; url: string }) {
   return (
     <div className="plate mx-auto max-w-md space-y-4 p-6 text-center">
       <h2 className="text-xl font-bold">Counter QR code</h2>
-      <div className="mx-auto w-fit rounded-xl border border-line bg-white p-4"><QRCodeSVG value={url} size={220} level="M" /></div>
+      <div id="mess-counter-qr" className="mx-auto w-fit rounded-xl border border-line bg-white p-4"><QRCodeSVG value={url} size={220} level="M" /></div>
       <p className="text-sm text-muted">Print this and stick it at your counter. Students scan it to check in. A check-in only counts when their phone is also near your mess.</p>
       <p className="break-all text-xs text-muted">{url}</p>
       <div className="no-print flex justify-center gap-2">
+        <button className="btn-quiet" onClick={() => { const svg = document.querySelector("#mess-counter-qr svg"); if (!svg) return; const source = new XMLSerializer().serializeToString(svg); const blob = new Blob([source], { type: "image/svg+xml;charset=utf-8" }); const href = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = href; link.download = "messmate-counter-qr.svg"; link.click(); URL.revokeObjectURL(href); }}><Download className="h-4 w-4" aria-hidden /> Download SVG</button>
         <button className="btn-primary" onClick={() => window.print()}><Printer className="h-4 w-4" aria-hidden /> Print</button>
         <button className="btn-quiet" disabled={rotate.isPending} onClick={() => confirm('Old printed QR codes will stop working. Continue?') && rotate.mutate()}>Make a new code</button>
       </div>
