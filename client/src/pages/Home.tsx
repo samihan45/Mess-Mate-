@@ -62,6 +62,44 @@ function RightNow() {
   );
 }
 
+
+function RecommendedMesses() {
+  const q = useQuery({
+    queryKey: ['messes', 'recommendations'],
+    queryFn: () => api<{ messes: Mess[] }>('/messes?sort=rating&pageSize=50'),
+    staleTime: 60_000,
+  });
+  const picks = [...(q.data?.messes ?? [])]
+    .sort((a, b) => {
+      const aScore = (a.rating.avg ?? 0) * 2 - a.avgMealPrice / 100;
+      const bScore = (b.rating.avg ?? 0) * 2 - b.avgMealPrice / 100;
+      return bScore - aScore;
+    })
+    .slice(0, 3);
+
+  if (q.isLoading) return <section className="space-y-3"><h2 className="text-2xl font-bold">Good value near campus</h2><div className="grid gap-3 sm:grid-cols-3"><Skeleton className="h-28" /><Skeleton className="h-28" /><Skeleton className="h-28" /></div></section>;
+  if (q.isError || picks.length === 0) return null;
+
+  return (
+    <section aria-labelledby="recommendations" className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div><p className="text-sm font-semibold uppercase tracking-wide text-beet">Worth checking out</p><h2 id="recommendations" className="text-2xl font-bold">Good value near campus</h2><p className="mt-1 text-sm text-muted">A simple mix of student ratings and meal prices. Sorts only listed, verified messes.</p></div>
+        <Link to="/messes?sort=rating" className="text-sm font-semibold text-beet hover:underline">Explore all</Link>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {picks.map((mess, index) => (
+          <Link key={mess.id} to={`/messes/${mess.id}`} className="plate p-4 transition hover:-translate-y-0.5 hover:shadow-md">
+            <div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold uppercase tracking-wide text-muted">{index === 0 ? 'Best balance' : index === 1 ? 'Worth a look' : 'Another option'}</span><span className="rounded-full bg-paper px-2 py-1 text-xs font-semibold">{mess.rating.avg ? `★ ${mess.rating.avg}` : 'New'}</span></div>
+            <h3 className="mt-3 truncate text-lg font-bold">{mess.name}</h3>
+            <p className="mt-1 text-sm text-muted">{mess.address}</p>
+            <div className="mt-3 flex items-center justify-between"><span className="font-bold">₹{mess.avgMealPrice}<span className="text-xs font-normal text-muted"> / meal</span></span><span className="text-xs text-beet">View mess →</span></div>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   const [q, setQ] = useState('');
   const navigate = useNavigate();
@@ -95,6 +133,8 @@ export default function Home() {
         </div>
         <RightNow />
       </section>
+
+      <RecommendedMesses />
 
       <section aria-labelledby="how" className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
         <div>
