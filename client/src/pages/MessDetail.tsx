@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Search, Share2 } from 'lucide-react';
-import { Clock, Heart, MapPin, Phone, QrCode } from 'lucide-react';
+import { Clock, Heart, MapPin, Phone, QrCode, Search, Share2 } from 'lucide-react';
 import { api, assetUrl, errorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import type { CrowdEstimate, CrowdLevel, DailyMenu, Dish, Mess, Review } from '../lib/types';
@@ -154,6 +153,8 @@ export default function MessDetail() {
             {mess.phone && <div className="flex items-center gap-2"><Phone className="h-4 w-4 text-muted" aria-hidden /><dt className="sr-only">Phone</dt><dd><a href={`tel:${mess.phone}`} className="underline">{mess.phone}</a></dd></div>}
             <div><dt className="sr-only">Price</dt><dd><span className="font-semibold">{rupees(mess.avgMealPrice)} a meal</span>, {FOOD_TYPE_LABEL[mess.foodType].toLowerCase()}</dd></div>
           </dl>
+          <button type="button" className="btn-quiet mt-3 inline-flex items-center gap-2" onClick={async () => { try { await navigator.clipboard.writeText(window.location.href); setShareNotice("Restaurant link copied."); } catch { setShareNotice("Could not copy the link on this browser."); } }}><Share2 className="h-4 w-4" aria-hidden /> Share restaurant</button>
+          {shareNotice && <p role="status" className="mt-1 text-xs text-muted">{shareNotice}</p>}
           <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
             {mess.rating.count > 0 ? (
               <>
@@ -186,6 +187,7 @@ export default function MessDetail() {
         <h2 id="menu" className="text-2xl font-bold">{menu.isDailyMenu ? "Today’s menu" : "Restaurant menu"}</h2>
         {menu.note ? <p className="mt-1 text-sm text-muted">{menu.note}</p> : !menu.isDailyMenu && menu.items.length > 0 ? <p className="mt-1 text-sm text-muted">Regular menu from the restaurant’s active dishes. Today’s availability may vary.</p> : null}
         {menu.items.length > 0 && <label className="mt-3 flex max-w-md items-center gap-2"><Search className="h-4 w-4 text-muted" aria-hidden /><input className="field" value={menuSearch} onChange={(e) => setMenuSearch(e.target.value)} placeholder="Find a dish in this menu" aria-label="Search this restaurant menu" /></label>}
+        {menuSearch.trim() && <div className="mt-2 flex items-center gap-3 text-xs text-muted"><span>{matchingMenuItems.length} of {menu.items.length} dishes</span><button type="button" className="font-semibold text-beet underline" onClick={() => setMenuSearch("")}>Clear search</button></div>}
         {grouped.length === 0 ? (
           <p className="mt-3 rounded-2xl border border-dashed border-line p-5 text-sm text-muted">{menu.items.length === 0 ? 'This restaurant has not added any dishes to its menu yet.' : 'No dishes match your search.'}</p>
         ) : (
@@ -203,9 +205,10 @@ export default function MessDetail() {
       </section>
 
       <section aria-labelledby="reviews" className="max-w-3xl space-y-4">
-        <h2 id="reviews" className="text-2xl font-bold">Reviews</h2>
+        <h2 id="reviews" className="text-2xl font-bold">Reviews{reviews.data ? ` (${reviews.data.reviews.length})` : ""}</h2>
         {user?.role === 'STUDENT' ? <ReviewForm key={mine?.id ?? 'new'} messId={mess.id} /> : !user && <p className="text-sm text-muted"><Link className="font-semibold text-beet underline" to={`/login?next=/messes/${mess.id}`}>Sign in</Link> as a student to review.</p>}
         {reviews.isLoading && <Skeleton className="h-20" />}
+        {reviews.isError && <p role="alert" className="text-sm text-crowd-high">Could not load reviews right now. Please try again later.</p>}
         {reviews.data?.reviews.length === 0 && <p className="text-sm text-muted">No reviews yet. Be the first to share how the food and hygiene are.</p>}
         <ul className="space-y-3">
           {reviews.data?.reviews.map((r) => (
