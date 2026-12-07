@@ -1,7 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ClipboardList, QrCode, Search, ChefHat } from 'lucide-react';
+import { ClipboardList, QrCode, Search, ChefHat, X } from 'lucide-react';
 import { api, errorMessage } from '../lib/api';
 import { CAMPUS } from '../lib/config';
 import type { Mess } from '../lib/types';
@@ -92,6 +92,7 @@ export default function Home() {
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
               <input value={q} onChange={(e) => setQ(e.target.value)} className="field !pl-10" placeholder="Search a dish or mess, like pithla" aria-label="Search dishes or messes" />
+              {q && <button type="button" onClick={() => setQ("")} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted hover:text-ink" aria-label="Clear search"><X className="h-4 w-4" aria-hidden /></button>}
             </div>
             <button className="btn-accent">Find lunch</button>
           </form>
