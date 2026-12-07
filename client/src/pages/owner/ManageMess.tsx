@@ -114,7 +114,7 @@ function DishesTab({ id, items }: { id: string; items: MenuItem[] }) {
   const refresh = () => qc.invalidateQueries({ queryKey: ['owner', id] });
   const [f, setF] = useState({ name: '', category: 'SABJI' as DishCategory, price: '', isVeg: true, photoUrl: null as string | null });
   const add = useMutation({
-    mutationFn: () => api(`/owner/messes/${id}/menu-items`, { body: { ...f, price: Number(f.price) } }),
+    mutationFn: () => api(`/owner/messes/${id}/menu-items`, { body: { ...f, name: f.name.trim(), price: Number(f.price) } }),
     onSuccess: () => { setF({ ...f, name: '', price: '', photoUrl: null }); refresh(); },
   });
   const patch = useMutation({ mutationFn: (v: { id: string; data: Partial<MenuItem> }) => api(`/owner/menu-items/${v.id}`, { method: 'PATCH', body: v.data }), onSuccess: refresh });
@@ -122,6 +122,7 @@ function DishesTab({ id, items }: { id: string; items: MenuItem[] }) {
   const [upErr, setUpErr] = useState<string | null>(null);
   const [dishSearch, setDishSearch] = useState('');
   const visibleItems = items.filter((item) => item.name.toLowerCase().includes(dishSearch.trim().toLowerCase()));
+  const canAdd = f.name.trim().length >= 2 && f.price !== '' && Number.isFinite(Number(f.price)) && Number(f.price) >= 0 && Number(f.price) <= 5000;
 
   return (
     <div className="space-y-6">
@@ -133,7 +134,7 @@ function DishesTab({ id, items }: { id: string; items: MenuItem[] }) {
           </select>
         </Field>
         <Field label="Price (₹)"><TextInput required type="number" min={0} max={5000} value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} /></Field>
-        <button className="btn-primary" disabled={add.isPending}>Add dish</button>
+        <button className="btn-primary" disabled={add.isPending || !canAdd}>{add.isPending ? "Adding…" : "Add dish"}</button>
         <div className="flex flex-wrap items-center gap-4 sm:col-span-4">
           <Switch checked={f.isVeg} onChange={(v) => setF({ ...f, isVeg: v })} label="Vegetarian" />
           <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Dish photo" className="text-sm" onChange={async (e) => { setUpErr(null); const file = e.target.files?.[0]; if (file) try { setF({ ...f, photoUrl: await uploadImage(file) }); } catch (er) { setUpErr(errorMessage(er)); } }} />
